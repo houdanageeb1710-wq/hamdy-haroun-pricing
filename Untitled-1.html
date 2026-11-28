@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شركة إخوة حمدي هارون | نظام متابعة المقايسات والتحضيرات السحابي</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#09090b',
+              900: '#121216',
+              850: '#18181f',
+              800: '#202029',
+              700: '#2c2c38',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c2c38;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian-950 text-zinc-100 antialiased selection:bg-amber-500 selection:text-black">
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY ==================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-lg font-extrabold text-amber-400">عنوان النافذة</h3>
+        <button type="button" onclick="window.closeModal()" class="w-8 h-8 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-zinc-400 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-zinc-300 space-y-4"></div>
+      <div id="modal-footer" class="mt-6 flex items-center justify-end gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. CLEAN LOGIN SCREEN (NO FORM TAGS) ==================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-zinc-900 via-obsidian-950 to-black">
+    <div class="w-full max-w-md bg-obsidian-900/95 border border-obsidian-700/80 rounded-3xl p-7 sm:p-9 shadow-[0_0_50px_rgba(0,0,0,0.9)]">
+      <!-- Cloud Sync Status Pill -->
+      <div class="flex justify-center mb-5">
+        <div id="login-sync-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-obsidian-950 border border-obsidian-700 text-[11px] font-bold text-amber-400">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          <span>جاري الاتصال بالسحابة...</span>
+        </div>
+      </div>
+
+      <!-- Brand Header -->
+      <div class="text-center mb-7">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-black shadow-lg shadow-amber-500/20">
+          <i class="fa-solid fa-layer-group text-2xl"></i>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">شركة إخوة حمدي هارون</h1>
+        <p class="text-xs sm:text-sm text-amber-400/90 font-semibold mt-1.5">منظومة إدارة المقايسات والتحضيرات السحابية</p>
+      </div>
+
+      <!-- Div-based Login Inputs (Prevents page reload) -->
+      <div class="space-y-5">
+        <div>
+          <label for="login-user-select" class="block text-xs font-bold text-zinc-400 mb-2">
+            <i class="fa-solid fa-user-check text-amber-400 ml-1"></i> اختر الحساب
+          </label>
+          <div class="relative">
+            <select id="login-user-select" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-4 py-3.5 text-sm font-bold text-white outline-none appearance-none transition cursor-pointer">
+              <option value="" disabled selected>-- اختر الاسم للدخول --</option>
+              <option value="houda">هدى</option>
+              <option value="youssef">يوسف</option>
+              <option value="eman">ايمان</option>
+              <option value="manager">المدير - أ. حمدي هارون</option>
+            </select>
+            <i class="fa-solid fa-chevron-down absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none"></i>
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password-input" class="block text-xs font-bold text-zinc-400 mb-2">
+            <i class="fa-solid fa-lock text-amber-400 ml-1"></i> كلمة السر
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="login-password-input"
+              inputmode="numeric"
+              placeholder="اكتب كلمة السر الخاصة بك"
+              class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-4 py-3.5 text-sm font-bold text-white placeholder-zinc-600 outline-none transition"
+            />
+            <button type="button" onclick="window.toggleLoginPasswordVisibility()" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-amber-400 p-1">
+              <i id="login-eye-icon" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error-msg" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5 text-center"></p>
+
+        <button
+          type="button"
+          id="login-submit-btn"
+          onclick="window.handleLogin()"
+          class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-black text-base shadow-lg shadow-amber-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>دخول إلى النظام</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand & Active User -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-black shrink-0 shadow-md">
+            <i class="fa-solid fa-layer-group text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-black text-white leading-tight">شركة إخوة حمدي هارون</h1>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="header-user-badge" class="text-xs font-bold text-amber-400">مرحباً</span>
+              <span class="text-zinc-600">•</span>
+              <span id="header-sync-status" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>متصل سحابياً (تزامن لحظي)</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="window.openChangePasswordModal()"
+            class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-zinc-200 text-xs font-bold flex items-center gap-1.5 transition"
+          >
+            <i class="fa-solid fa-key text-amber-400"></i>
+            <span class="hidden sm:inline">تغيير كلمة السر</span>
+          </button>
+          <button
+            type="button"
+            onclick="window.handleLogout()"
+            class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-1.5 transition"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>خروج</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== EMPLOYEE DASHBOARD ==================== -->
+    <main id="employee-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Top Control Bar: Tabs + Date Picker + Daily Report Export -->
+      <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="tab-btn-quotations" onclick="window.switchEmployeeTab('quotations')" class="emp-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-amber-500 text-black">
+            <i class="fa-solid fa-calculator"></i>
+            <span>مقايساتي</span>
+          </button>
+          <button type="button" id="tab-btn-preparations" onclick="window.switchEmployeeTab('preparations')" class="emp-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-obsidian-800 text-zinc-300 hover:bg-obsidian-700">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            <span>تحضيرات المصنع</span>
+          </button>
+          <button type="button" id="tab-btn-leaderboard" onclick="window.switchEmployeeTab('leaderboard')" class="emp-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-obsidian-800 text-zinc-300 hover:bg-obsidian-700">
+            <i class="fa-solid fa-trophy text-amber-400"></i>
+            <span>ترتيب وإحصائيات الشهر</span>
+          </button>
+        </div>
+
+        <!-- Daily Report Date & Landscape Image Export -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-obsidian-950 border border-obsidian-700 rounded-xl px-3 py-2">
+            <span class="text-xs font-bold text-zinc-400">تاريخ التقرير:</span>
+            <input type="date" id="emp-report-date" onchange="window.renderEmployeeViews()" class="bg-transparent text-xs font-bold text-white outline-none" />
+          </div>
+          <button
+            type="button"
+            onclick="window.exportDailyReportLandscapePNG()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/15 transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-image"></i>
+            <span>تحميل تقرير اليوم (صورة)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Personal Daily Mini-KPI Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+          <span class="text-xs font-bold text-zinc-400 block">مقايساتك اليوم (أصلية)</span>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="emp-kpi-today-q" class="text-2xl font-black text-amber-400">0</span>
+            <span id="emp-kpi-today-q-openings" class="text-xs font-bold text-zinc-500">0 فتحة</span>
+          </div>
+        </div>
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+          <span class="text-xs font-bold text-zinc-400 block">المنفذ من مقايساتك (الشهر)</span>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="emp-kpi-month-exec" class="text-2xl font-black text-emerald-400">0</span>
+            <span id="emp-kpi-month-rate" class="text-xs font-bold text-emerald-400/80">0%</span>
+          </div>
+        </div>
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+          <span class="text-xs font-bold text-zinc-400 block">تحضيراتك للمصنع اليوم</span>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="emp-kpi-today-prep" class="text-2xl font-black text-sky-400">0</span>
+            <span id="emp-kpi-today-prep-openings" class="text-xs font-bold text-zinc-500">0 فتحة</span>
+          </div>
+        </div>
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4">
+          <span class="text-xs font-bold text-zinc-400 block">إجمالي مقايساتك (الشهر)</span>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="emp-kpi-month-total" class="text-2xl font-black text-white">0</span>
+            <span id="emp-kpi-month-dup" class="text-xs font-bold text-zinc-500">0 مكررة</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: MY QUOTATIONS (مقايساتي) -->
+      <div id="emp-tab-quotations" class="space-y-6">
+        <!-- Quick Add Quotation Card -->
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-plus"></i>
+              </span>
+              <span>تسجيل مقايسة جديدة</span>
+            </h2>
+            <span class="text-[11px] font-bold text-zinc-400 bg-obsidian-850 px-3 py-1 rounded-lg border border-obsidian-800">
+              كاشف التكرار الذكي مفعل تلقائياً على مستوى الشركة
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">اسم العميل *</label>
+              <input type="text" id="q-client-input" placeholder="مثال: أ. محمد محمود" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">عدد الفتحات *</label>
+              <input type="number" id="q-openings-input" min="1" step="1" placeholder="مثال: 6" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">إجمالي المساحة (م²) *</label>
+              <input type="number" id="q-area-input" min="0.01" step="0.01" placeholder="مثال: 18.5" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">نوع القطاع</label>
+              <select id="q-sector-select" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none">
+                <option value="شيش حصير ألومنيوم">شيش حصير ألومنيوم</option>
+                <option value="شيش حصير فوم">شيش حصير فوم</option>
+                <option value="شيش حصير حماية">شيش حصير حماية</option>
+                <option value="مفصلي">مفصلي</option>
+                <option value="جرار">جرار</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">الحالة</label>
+              <select id="q-status-select" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none">
+                <option value="لم يتم التنفيذ">لم يتم التنفيذ</option>
+                <option value="تم التنفيذ">تم التنفيذ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-obsidian-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-zinc-400">التاريخ:</label>
+              <input type="date" id="q-date-input" class="bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none" />
+            </div>
+            <button type="button" id="btn-save-quotation" onclick="window.addQuotation()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-sm shadow-lg shadow-amber-500/15 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>حفظ ومزامنة المقايسة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Personal Quotations Table -->
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-obsidian-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-black text-white">سجل مقايساتك الخاصة</h3>
+              <p class="text-xs text-zinc-400">بياناتك محمية بخصوصية تامة ولا يراها سوى حسابك والمدير</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                <input type="text" id="emp-q-search" oninput="window.renderEmployeeQuotationsTable()" placeholder="بحث باسم العميل..." class="bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl pr-8 pl-3 py-2 text-xs font-bold text-white outline-none w-44 sm:w-52" />
+              </div>
+              <select id="emp-q-date-filter" onchange="window.renderEmployeeQuotationsTable()" class="bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                <option value="month">الشهر الحالي</option>
+                <option value="today">اليوم المحدد فقط</option>
+                <option value="all">كل السجلات</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-obsidian-850 text-zinc-400 text-xs font-extrabold border-b border-obsidian-800">
+                  <th class="py-3.5 px-4">التاريخ</th>
+                  <th class="py-3.5 px-4">اسم العميل</th>
+                  <th class="py-3.5 px-4">الفتحات</th>
+                  <th class="py-3.5 px-4">المساحة (م²)</th>
+                  <th class="py-3.5 px-4">القطاع</th>
+                  <th class="py-3.5 px-4">التصنيف</th>
+                  <th class="py-3.5 px-4">الحالة</th>
+                  <th class="py-3.5 px-4 text-center">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="emp-quotations-tbody" class="divide-y divide-obsidian-800/70 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="emp-quotations-empty" class="hidden py-12 text-center text-zinc-500 text-sm font-bold">
+            لا توجد مقايسات مسجلة في هذا النطاق بعد.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FACTORY PREPARATIONS (تحضيرات المصنع) -->
+      <div id="emp-tab-preparations" class="hidden space-y-6">
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+              </span>
+              <span>تسجيل تحضير شغل للمصنع</span>
+            </h2>
+            <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-lg">
+              <i class="fa-solid fa-link ml-1"></i> التحضير يحوّل المقايسة لـ "تم التنفيذ" لصاحبها الأصلي تلقائياً
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">اسم العميل *</label>
+              <input type="text" id="prep-client-input" list="company-clients-datalist" placeholder="اكتب أو اختر اسم العميل" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+              <datalist id="company-clients-datalist"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">عدد الفتحات المحضرة *</label>
+              <input type="number" id="prep-openings-input" min="1" step="1" placeholder="مثال: 8" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1.5">تاريخ التحضير</label>
+              <input type="date" id="prep-date-input" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-obsidian-800/80 flex justify-end">
+            <button type="button" id="btn-save-prep" onclick="window.addPreparation()" class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-black text-sm shadow-lg shadow-sky-500/15 transition flex items-center gap-2">
+              <i class="fa-solid fa-check-double"></i>
+              <span>تسجيل التحضير</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Personal Preparations Table -->
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-obsidian-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-black text-white">سجل تحضيراتك للمصنع</h3>
+              <p class="text-xs text-zinc-400">يُحسب مجهود التحضير في رصيدك وتُحسب المقايسة منفذة لصاحبها الأصلي</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-obsidian-850 text-zinc-400 text-xs font-extrabold border-b border-obsidian-800">
+                  <th class="py-3.5 px-4">التاريخ</th>
+                  <th class="py-3.5 px-4">اسم العميل</th>
+                  <th class="py-3.5 px-4">عدد الفتحات المحضرة</th>
+                  <th class="py-3.5 px-4">صاحب المقايسة الأصلية</th>
+                  <th class="py-3.5 px-4 text-center">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="emp-preps-tbody" class="divide-y divide-obsidian-800/70 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="emp-preps-empty" class="hidden py-12 text-center text-zinc-500 text-sm font-bold">
+            لا توجد تحضيرات مسجلة لك في هذا الشهر بعد.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MONTHLY LEADERBOARD (ترتيب وإحصائيات الشهر) -->
+      <div id="emp-tab-leaderboard" class="hidden space-y-6">
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-400"></i>
+              <span>ترتيب وإحصائيات الفريق الشهرية</span>
+            </h2>
+            <p class="text-xs text-zinc-400 mt-0.5">يُحتسب الترتيب بناءً على المقايسات الأصلية المنفذة (بدون تكرار)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-zinc-400">الشهر:</label>
+            <select id="emp-leaderboard-month" onchange="window.renderEmployeeLeaderboard()" class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2 text-xs font-bold text-white outline-none"></select>
+          </div>
+        </div>
+
+        <div id="emp-leaderboard-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </main>
+
+    <!-- ==================== MANAGER EXECUTIVE DASHBOARD ==================== -->
+    <main id="manager-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Manager Top Control & Action Bar -->
+      <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2">
+            <i class="fa-solid fa-calendar-days text-amber-400 text-sm"></i>
+            <span class="text-xs font-bold text-zinc-400">الشهر:</span>
+            <select id="mgr-month-select" onchange="window.renderManagerDashboard()" class="bg-transparent text-xs sm:text-sm font-black text-white outline-none cursor-pointer"></select>
+          </div>
+          <span class="text-xs font-bold text-zinc-400">متابعة الإجمالي اللحظي لشركة إخوة حمدي هارون</span>
+        </div>
+
+        <!-- Manager Export & Backup Tools -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="window.exportCompanyReportLandscapePNG()"
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-black text-xs sm:text-sm shadow-lg shadow-amber-500/15 transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-image"></i>
+            <span>تحميل تقرير الشركة (صورة)</span>
+          </button>
+          <button
+            type="button"
+            onclick="window.exportMonthExcelCSV()"
+            class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-extrabold text-xs transition flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-file-excel"></i>
+            <span>تصدير Excel</span>
+          </button>
+          <button
+            type="button"
+            onclick="window.downloadJSONBackup()"
+            class="px-3.5 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-zinc-200 font-bold text-xs transition flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-download text-sky-400"></i>
+            <span>نسخة احتياطية</span>
+          </button>
+          <label class="px-3.5 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-zinc-200 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-upload text-amber-400"></i>
+            <span>استعادة</span>
+            <input type="file" id="restore-json-input" accept=".json" onchange="window.restoreJSONBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 3 CLEAN UNIFIED SUMMARY CARDS (No Duplicate Execution/Prep Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Total Original Company Quotations -->
+        <div class="bg-obsidian-900 border border-amber-500/30 rounded-2xl p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm font-extrabold text-amber-400">إجمالي مقايسات الشركة</span>
+            <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i class="fa-solid fa-file-invoice"></i>
+            </span>
+          </div>
+          <div id="mgr-kpi-total-q" class="text-3xl sm:text-4xl font-black text-white">0</div>
+          <p id="mgr-kpi-total-q-sub" class="text-xs font-bold text-zinc-400 mt-2">0 فتحة • 0 م² (بدون تكرار)</p>
+        </div>
+
+        <!-- Card 2: Combined Executed / Prepared -->
+        <div class="bg-obsidian-900 border border-emerald-500/30 rounded-2xl p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-400">تم التنفيذ / التحضير</span>
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-3">
+            <span id="mgr-kpi-exec-q" class="text-3xl sm:text-4xl font-black text-emerald-400">0</span>
+            <span id="mgr-kpi-exec-rate" class="text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300">0%</span>
+          </div>
+          <p id="mgr-kpi-exec-sub" class="text-xs font-bold text-zinc-400 mt-2">0 فتحة محضّرة للمصنع</p>
+        </div>
+
+        <!-- Card 3: Pending / Unprepared -->
+        <div class="bg-obsidian-900 border border-rose-500/30 rounded-2xl p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm font-extrabold text-rose-400">قيد المتابعة (لسه متحضرش)</span>
+            <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+              <i class="fa-solid fa-hourglass-half"></i>
+            </span>
+          </div>
+          <div id="mgr-kpi-pending-q" class="text-3xl sm:text-4xl font-black text-rose-400">0</div>
+          <p id="mgr-kpi-pending-sub" class="text-xs font-bold text-zinc-400 mt-2">مقايسات أصلية في انتظار التحضير</p>
+        </div>
+      </div>
+
+      <!-- Team Performance Comparison Table -->
+      <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-obsidian-800 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-black text-white">مقارنة أداء الفريق (هدى / يوسف / ايمان)</h3>
+            <p class="text-xs text-zinc-400">مرتب حسب المقايسات الأصلية المنفذة • مع توضيح مجهود التحضير الفعلي لكل موظف</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-obsidian-850 text-zinc-400 text-xs font-extrabold border-b border-obsidian-800">
+                <th class="py-3.5 px-4">الترتيب</th>
+                <th class="py-3.5 px-4">الموظف</th>
+                <th class="py-3.5 px-4">المنفذة (أصلية)</th>
+                <th class="py-3.5 px-4">متنفذتش</th>
+                <th class="py-3.5 px-4">إجمالي المقايسات</th>
+                <th class="py-3.5 px-4">مقايسات اليوم</th>
+                <th class="py-3.5 px-4">التحضير الفعلي للمصنع</th>
+                <th class="py-3.5 px-4 w-44">نسبة التنفيذ</th>
+              </tr>
+            </thead>
+            <tbody id="mgr-team-tbody" class="divide-y divide-obsidian-800/70 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Unified Company Quotations Log -->
+      <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-obsidian-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-black text-white">سجل مقايسات الشركة الموحد</h3>
+            <p class="text-xs text-zinc-400">تحديث لحظي تلقائي لجميع مقايسات الموظفين للشهر المحدد</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+              <input type="text" id="mgr-q-search" oninput="window.renderManagerQuotationsTable()" placeholder="بحث باسم العميل..." class="bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl pr-8 pl-3 py-2 text-xs font-bold text-white outline-none w-44" />
+            </div>
+            <select id="mgr-emp-filter" onchange="window.renderManagerQuotationsTable()" class="bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+              <option value="all">كل الموظفين</option>
+              <option value="houda">هدى</option>
+              <option value="youssef">يوسف</option>
+              <option value="eman">ايمان</option>
+            </select>
+            <select id="mgr-status-filter" onchange="window.renderManagerQuotationsTable()" class="bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+              <option value="all">كل الحالات</option>
+              <option value="تم التنفيذ">تم التنفيذ</option>
+              <option value="لم يتم التنفيذ">لم يتم التنفيذ</option>
+              <option value="duplicates">المكررة فقط</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-obsidian-850 text-zinc-400 text-xs font-extrabold border-b border-obsidian-800">
+                <th class="py-3.5 px-4">التاريخ</th>
+                <th class="py-3.5 px-4">الموظف</th>
+                <th class="py-3.5 px-4">اسم العميل</th>
+                <th class="py-3.5 px-4">الفتحات</th>
+                <th class="py-3.5 px-4">المساحة (م²)</th>
+                <th class="py-3.5 px-4">القطاع</th>
+                <th class="py-3.5 px-4">التصنيف</th>
+                <th class="py-3.5 px-4">الحالة</th>
+                <th class="py-3.5 px-4 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="mgr-quotations-tbody" class="divide-y divide-obsidian-800/70 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="mgr-quotations-empty" class="hidden py-12 text-center text-zinc-500 text-sm font-bold">
+          لا توجد مقايسات مطابقة لخيارات البحث.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== FIREBASE REAL-TIME SYNC & APPLICATION LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 1. SafeSession Storage (Session-only active user memory per device)
+    const DeviceSession = (() => {
+      let memUser = null;
+      return {
+        get() {
+          try {
+            const v = window.sessionStorage.getItem('hh_device_active_user');
+            if (v) return v;
+          } catch (e) {}
+          return memUser;
+        },
+        set(val) {
+          memUser = val;
+          try {
+            window.sessionStorage.setItem('hh_device_active_user', val);
+          } catch (e) {}
+        },
+        clear() {
+          memUser = null;
+          try {
+            window.sessionStorage.removeItem('hh_device_active_user');
+          } catch (e) {}
+        }
+      };
+    })();
+
+    // 2. Constants & User Definitions
+    const USERS = {
+      houda: { id: 'houda', name: 'هدى', role: 'employee', defaultPass: '1010' },
+      youssef: { id: 'youssef', name: 'يوسف', role: 'employee', defaultPass: '2020' },
+      eman: { id: 'eman', name: 'ايمان', role: 'employee', defaultPass: '3030' },
+      manager: { id: 'manager', name: 'المدير - أ. حمدي هارون', role: 'manager', defaultPass: '9999' }
+    };
+
+    const EMPLOYEE_IDS = ['houda', 'youssef', 'eman'];
+
+    // Global Real-Time State
+    const state = {
+      currentUserId: DeviceSession.get(),
+      passwords: {
+        houda: '1010',
+        youssef: '2020',
+        eman: '3030',
+        manager: '9999'
+      },
+      quotations: [],
+      preparations: [],
+      activeEmpTab: 'quotations',
+      isCloudReady: false,
+      fbUser: null
+    };
+
+    // 3. Firebase Initialization & Strict Path Helpers
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'hamdy-haroun-company';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let db = null;
+    let auth = null;
+
+    function getPublicCollectionRef(colName) {
+      return collection(db, 'artifacts', appId, 'public', 'data', colName);
+    }
+
+    function getPublicDocRef(colName, docId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+    }
+
+    function updateCloudIndicator(status, text) {
+      const loginBadge = document.getElementById('login-sync-badge');
+      const headerStatus = document.getElementById('header-sync-status');
+
+      if (status === 'connected') {
+        if (loginBadge) {
+          loginBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-[11px] font-bold text-emerald-400';
+          loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>${text}</span>`;
+        }
+        if (headerStatus) {
+          headerStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400';
+          headerStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>${text}</span>`;
+        }
+      } else if (status === 'syncing') {
+        if (headerStatus) {
+          headerStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-400';
+          headerStatus.innerHTML = `<i class="fa-solid fa-rotate fa-spin"></i><span>${text}</span>`;
+        }
+      } else {
+        if (loginBadge) {
+          loginBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-950/60 border border-rose-500/30 text-[11px] font-bold text-rose-400';
+          loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${text}</span>`;
+        }
+        if (headerStatus) {
+          headerStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-400';
+          headerStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${text}</span>`;
+        }
+      }
+    }
+
+    async function initFirebaseRealtime() {
+      if (!firebaseConfig) {
+        updateCloudIndicator('error', 'وضع العرض المحلي (لم يتم العثور على إعدادات السحابة)');
+        state.isCloudReady = true;
+        renderApp();
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST and await before any Firestore operation
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.fbUser = auth.currentUser;
+        if (!state.fbUser) return;
+
+        // Subscribe to Passwords document in real time
+        const passDocRef = getPublicDocRef('passwords', 'users_passwords');
+        onSnapshot(
+          passDocRef,
+          async (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              state.passwords = {
+                houda: data.houda || '1010',
+                youssef: data.youssef || '2020',
+                eman: data.eman || '3030',
+                manager: data.manager || '9999'
+              };
+            } else {
+              // Initialize default passwords in Firestore on first run
+              await setDoc(passDocRef, state.passwords, { merge: true });
+            }
+          },
+          (err) => console.error('Passwords sync error:', err)
+        );
+
+        // Subscribe to Quotations ('quotes') collection in real time
+        onSnapshot(
+          getPublicCollectionRef('quotes'),
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach((docSnap) => {
+              items.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            // Sort newest first in JS memory (Rule 2: No orderBy in Firestore query)
+            items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.quotations = items;
+            state.isCloudReady = true;
+            updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+            refreshActiveDashboard();
+          },
+          (err) => {
+            console.error('Quotes sync error:', err);
+            updateCloudIndicator('error', 'خطأ في مزامنة المقايسات');
+          }
+        );
+
+        // Subscribe to Preparations ('preparations') collection in real time
+        onSnapshot(
+          getPublicCollectionRef('preparations'),
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach((docSnap) => {
+              items.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.preparations = items;
+            refreshActiveDashboard();
+          },
+          (err) => {
+            console.error('Preparations sync error:', err);
+          }
+        );
+
+        renderApp();
+      } catch (err) {
+        console.error('Firebase initialization failed:', err);
+        updateCloudIndicator('error', 'تعذر الاتصال بالسحابة');
+        renderApp();
+      }
+    }
+
+    function refreshActiveDashboard() {
+      if (!state.currentUserId || !USERS[state.currentUserId]) return;
+      if (state.currentUserId === 'manager') {
+        populateMonthSelect(document.getElementById('mgr-month-select'), true);
+        renderManagerDashboard();
+      } else {
+        populateMonthSelect(document.getElementById('emp-leaderboard-month'), true);
+        renderEmployeeViews();
+      }
+    }
+
+    // 4. Utility Functions
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthISO() {
+      return getTodayISO().slice(0, 7);
+    }
+
+    function formatArabicMonth(ym) {
+      if (!ym) return '';
+      const [y, m] = ym.split('-');
+      const months = {
+        '01': 'يناير', '02': 'فبراير', '03': 'مارس', '04': 'أبريل',
+        '05': 'مايو', '06': 'يونيو', '07': 'يوليو', '08': 'أغسطس',
+        '09': 'سبتمبر', '10': 'أكتوبر', '11': 'نوفمبر', '12': 'ديسمبر'
+      };
+      return `${months[m] || m} ${y}`;
+    }
+
+    function normalizeArabicName(str) {
+      if (!str) return '';
+      return str
+        .trim()
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-obsidian-850/95 border-sky-500/50 text-sky-200'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        error: 'fa-circle-xmark text-rose-400',
+        info: 'fa-circle-info text-sky-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function openModal({ title, bodyHTML, footerHTML }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHTML;
+      document.getElementById('modal-footer').innerHTML = footerHTML;
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    window.closeModal = function () {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // 5. Authentication Handlers
+    window.toggleLoginPasswordVisibility = function () {
+      const input = document.getElementById('login-password-input');
+      const icon = document.getElementById('login-eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-sm text-amber-400';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye text-sm';
+      }
+    };
+
+    window.handleLogin = function () {
+      const userId = document.getElementById('login-user-select').value;
+      const password = document.getElementById('login-password-input').value.trim();
+      const errorEl = document.getElementById('login-error-msg');
+
+      if (!userId || !USERS[userId]) {
+        errorEl.textContent = 'من فضلك اختر اسم الحساب أولاً.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const expectedPass = state.passwords[userId] || USERS[userId].defaultPass;
+      if (password !== expectedPass) {
+        errorEl.textContent = 'كلمة السر غير صحيحة، حاول مرة أخرى.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      document.getElementById('login-password-input').value = '';
+      state.currentUserId = userId;
+      DeviceSession.set(userId);
+
+      renderApp();
+      showToast(`أهلاً بيك يا ${USERS[userId].name}`, 'success');
+    };
+
+    window.handleLogout = function () {
+      state.currentUserId = null;
+      DeviceSession.clear();
+      renderApp();
+    };
+
+    window.openChangePasswordModal = function () {
+      if (!state.currentUserId) return;
+      const user = USERS[state.currentUserId];
+      openModal({
+        title: `تغيير كلمة السر (${user.name})`,
+        bodyHTML: `
+          <div class="space-y-3">
+            <p class="text-xs text-zinc-400">سيتم حفظ كلمة السر الجديدة في السحابة لتعمل معك من أي جهاز تدخل منه:</p>
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1">كلمة السر الجديدة</label>
+              <input type="password" id="new-pass-field" placeholder="اكتب كلمة السر الجديدة" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-1">تأكيد كلمة السر الجديدة</label>
+              <input type="password" id="confirm-pass-field" placeholder="أعد كتابة كلمة السر" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-bold text-zinc-300">إلغاء</button>
+          <button type="button" onclick="window.saveNewPassword()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black">حفظ في السحابة</button>
+        `
+      });
+    };
+
+    window.saveNewPassword = async function () {
+      const p1 = document.getElementById('new-pass-field').value.trim();
+      const p2 = document.getElementById('confirm-pass-field').value.trim();
+      if (!p1 || p1.length < 3) {
+        showToast('يجب أن تكون كلمة السر 3 أرقام أو حروف على الأقل', 'error');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('كلمتا السر غير متطابقتين', 'error');
+        return;
+      }
+
+      const targetUser = state.currentUserId;
+      state.passwords[targetUser] = p1;
+
+      if (db && state.fbUser) {
+        try {
+          updateCloudIndicator('syncing', 'جاري حفظ كلمة السر...');
+          await setDoc(
+            getPublicDocRef('passwords', 'users_passwords'),
+            { [targetUser]: p1 },
+            { merge: true }
+          );
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } catch (err) {
+          console.error('Error updating cloud password:', err);
+          showToast('حدث خطأ أثناء الحفظ السحابي', 'error');
+          return;
+        }
+      }
+
+      window.closeModal();
+      showToast('تم تغيير كلمة السر وحفظها سحابياً بنجاح', 'success');
+    };
+
+    // 6. Smart Duplicate Detector & Cloud CRUD Operations
+    function findDuplicateMatch(clientName, openingsCount, totalArea, dateStr, excludeId = null) {
+      const normClient = normalizeArabicName(clientName);
+      const monthStr = dateStr.slice(0, 7);
+      const numOpenings = Number(openingsCount);
+      const numArea = Number(totalArea);
+
+      return state.quotations.find(q => {
+        if (q.id === excludeId) return false;
+        if (q.isDuplicate) return false;
+        if (!q.date || q.date.slice(0, 7) !== monthStr) return false;
+
+        const sameClient = normalizeArabicName(q.clientName) === normClient;
+        const sameOpenings = Number(q.openingsCount) === numOpenings;
+        if (!sameClient || !sameOpenings) return false;
+
+        const origArea = Number(q.totalArea);
+        const diff = Math.abs(origArea - numArea);
+        const withinPct = origArea > 0 && (diff / origArea) <= 0.10;
+        const withinFixed = diff <= 0.6;
+
+        return withinPct || withinFixed;
+      }) || null;
+    }
+
+    window.addQuotation = async function () {
+      const clientName = document.getElementById('q-client-input').value.trim();
+      const openingsVal = parseInt(document.getElementById('q-openings-input').value, 10);
+      const areaVal = parseFloat(document.getElementById('q-area-input').value);
+      const sectorType = document.getElementById('q-sector-select').value;
+      const statusVal = document.getElementById('q-status-select').value;
+      const dateVal = document.getElementById('q-date-input').value || getTodayISO();
+
+      if (!clientName) {
+        showToast('من فضلك أدخل اسم العميل', 'error');
+        return;
+      }
+      if (!openingsVal || openingsVal < 1) {
+        showToast('من فضلك أدخل عدد الفتحات بشكل صحيح', 'error');
+        return;
+      }
+      if (!areaVal || areaVal <= 0) {
+        showToast('من فضلك أدخل إجمالي المساحة بالمتر المربع', 'error');
+        return;
+      }
+
+      const duplicateMatch = findDuplicateMatch(clientName, openingsVal, areaVal, dateVal);
+      const isDuplicate = Boolean(duplicateMatch);
+
+      // Check if a factory preparation already exists for this client
+      const normClient = normalizeArabicName(clientName);
+      const hasExistingPrep = state.preparations.some(p => normalizeArabicName(p.clientName) === normClient);
+      const finalStatus = hasExistingPrep ? 'تم التنفيذ' : statusVal;
+
+      const newId = generateId('q');
+      const newQuotation = {
+        employeeId: state.currentUserId,
+        clientName,
+        openingsCount: openingsVal,
+        totalArea: Number(areaVal.toFixed(2)),
+        sectorType,
+        date: dateVal,
+        status: finalStatus,
+        isDuplicate,
+        originalId: duplicateMatch ? duplicateMatch.id : null,
+        createdAt: Date.now()
+      };
+
+      const btn = document.getElementById('btn-save-quotation');
+      btn.disabled = true;
+
+      try {
+        if (db && state.fbUser) {
+          updateCloudIndicator('syncing', 'جاري الحفظ والمزامنة...');
+          await setDoc(getPublicDocRef('quotes', newId), newQuotation);
+
+          if (isDuplicate && finalStatus === 'تم التنفيذ' && duplicateMatch) {
+            await updateDoc(getPublicDocRef('quotes', duplicateMatch.id), {
+              status: 'تم التنفيذ'
+            });
+          }
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } else {
+          state.quotations.unshift({ id: newId, ...newQuotation });
+          refreshActiveDashboard();
+        }
+
+        document.getElementById('q-client-input').value = '';
+        document.getElementById('q-openings-input').value = '';
+        document.getElementById('q-area-input').value = '';
+        document.getElementById('q-status-select').value = 'لم يتم التنفيذ';
+
+        if (isDuplicate) {
+          const ownerName = USERS[duplicateMatch.employeeId]?.name || '';
+          openModal({
+            title: 'تنبيه: مقايسة مكررة / تعديل مقاس',
+            bodyHTML: `
+              <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-2">
+                <p class="text-amber-300 font-extrabold text-sm">
+                  <i class="fa-solid fa-code-merge ml-1"></i> تم ربط هذه المقايسة بالمقايسة الأصلية المسجلة مسبقاً!
+                </p>
+                <p class="text-xs text-zinc-300 leading-relaxed">
+                  العميل <strong>(${escapeHTML(clientName)})</strong> مسجل بنفس عدد الفتحات (<strong>${openingsVal}</strong>) ومساحة مقاربة (<strong>${duplicateMatch.totalArea} م²</strong>) بتاريخ ${duplicateMatch.date} باسم <strong>(${escapeHTML(ownerName)})</strong>.
+                </p>
+                <p class="text-xs text-emerald-400 font-bold pt-1">
+                  ✓ تم تسجيلها كـ "مكررة / تعديل مقاس" حتى تُحسب (1) فقط في إجماليات الشركة.
+                </p>
+              </div>
+            `,
+            footerHTML: `
+              <button type="button" onclick="window.closeModal()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black">تمام، مفهوم</button>
+            `
+          });
+        } else {
+          showToast('تم حفظ المقايسة ومزامنتها على جميع الأجهزة', 'success');
+        }
+      } catch (err) {
+        console.error('Error adding quotation:', err);
+        showToast('تعذر حفظ المقايسة، تحقق من الاتصال', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.addPreparation = async function () {
+      const clientName = document.getElementById('prep-client-input').value.trim();
+      const openingsVal = parseInt(document.getElementById('prep-openings-input').value, 10);
+      const dateVal = document.getElementById('prep-date-input').value || getTodayISO();
+
+      if (!clientName) {
+        showToast('من فضلك أدخل اسم العميل', 'error');
+        return;
+      }
+      if (!openingsVal || openingsVal < 1) {
+        showToast('من فضلك أدخل عدد الفتحات المحضرة', 'error');
+        return;
+      }
+
+      const normClient = normalizeArabicName(clientName);
+
+      // Find matching original quotation(s) for this client and mark as 'تم التنفيذ'
+      const matchingOriginals = state.quotations.filter(
+        q => !q.isDuplicate && normalizeArabicName(q.clientName) === normClient
+      );
+
+      let linkedOwnerName = null;
+      let targetsToExecute = [];
+      if (matchingOriginals.length > 0) {
+        const unexecuted = matchingOriginals.filter(q => q.status !== 'تم التنفيذ');
+        targetsToExecute = unexecuted.length > 0 ? unexecuted : [matchingOriginals[0]];
+        linkedOwnerName = USERS[targetsToExecute[0].employeeId]?.name || null;
+      }
+
+      const newPrepId = generateId('p');
+      const newPrep = {
+        employeeId: state.currentUserId,
+        clientName,
+        openingsCount: openingsVal,
+        date: dateVal,
+        linkedOwnerName,
+        createdAt: Date.now()
+      };
+
+      const btn = document.getElementById('btn-save-prep');
+      btn.disabled = true;
+
+      try {
+        if (db && state.fbUser) {
+          updateCloudIndicator('syncing', 'جاري تسجيل التحضير...');
+          const batch = writeBatch(db);
+          batch.set(getPublicDocRef('preparations', newPrepId), newPrep);
+          targetsToExecute.forEach(q => {
+            batch.update(getPublicDocRef('quotes', q.id), { status: 'تم التنفيذ' });
+          });
+          await batch.commit();
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } else {
+          state.preparations.unshift({ id: newPrepId, ...newPrep });
+          targetsToExecute.forEach(q => { q.status = 'تم التنفيذ'; });
+          refreshActiveDashboard();
+        }
+
+        document.getElementById('prep-client-input').value = '';
+        document.getElementById('prep-openings-input').value = '';
+
+        if (linkedOwnerName) {
+          showToast(`تم تسجيل التحضير وتحويل مقايسة (${clientName}) لـ "تم التنفيذ" لصاحبها (${linkedOwnerName})`, 'success');
+        } else {
+          showToast(`تم تسجيل تحضير (${clientName} - ${openingsVal} فتحة) في رصيدك`, 'info');
+        }
+      } catch (err) {
+        console.error('Error adding preparation:', err);
+        showToast('تعذر تسجيل التحضير، حاول مرة أخرى', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.toggleQuotationStatus = async function (qId) {
+      const q = state.quotations.find(item => item.id === qId);
+      if (!q) return;
+      const nextStatus = q.status === 'تم التنفيذ' ? 'لم يتم التنفيذ' : 'تم التنفيذ';
+
+      try {
+        if (db && state.fbUser) {
+          updateCloudIndicator('syncing', 'جاري تحديث الحالة...');
+          const batch = writeBatch(db);
+          batch.update(getPublicDocRef('quotes', qId), { status: nextStatus });
+          if (q.isDuplicate && q.originalId && nextStatus === 'تم التنفيذ') {
+            batch.update(getPublicDocRef('quotes', q.originalId), { status: 'تم التنفيذ' });
+          }
+          await batch.commit();
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } else {
+          q.status = nextStatus;
+          refreshActiveDashboard();
+        }
+        showToast(`تم تغيير الحالة إلى: ${nextStatus}`, 'info');
+      } catch (err) {
+        console.error('Toggle status error:', err);
+        showToast('تعذر تحديث الحالة', 'error');
+      }
+    };
+
+    window.openEditQuotationModal = function (qId) {
+      const q = state.quotations.find(item => item.id === qId);
+      if (!q) return;
+      const sectors = ['شيش حصير ألومنيوم', 'شيش حصير فوم', 'شيش حصير حماية', 'مفصلي', 'جرار', 'أخرى'];
+      const sectorOptions = sectors.map(s => `<option value="${s}" ${q.sectorType === s ? 'selected' : ''}>${s}</option>`).join('');
+
+      openModal({
+        title: 'تعديل بيانات المقايسة',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">اسم العميل</label>
+              <input type="text" id="edit-q-client" value="${escapeHTML(q.clientName)}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-400 mb-1">عدد الفتحات</label>
+                <input type="number" id="edit-q-openings" min="1" value="${q.openingsCount}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-400 mb-1">إجمالي المساحة (م²)</label>
+                <input type="number" id="edit-q-area" min="0.01" step="0.01" value="${q.totalArea}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-400 mb-1">نوع القطاع</label>
+                <select id="edit-q-sector" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none">${sectorOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-400 mb-1">التاريخ</label>
+                <input type="date" id="edit-q-date" value="${q.date}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">حالة التنفيذ</label>
+              <select id="edit-q-status" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+                <option value="لم يتم التنفيذ" ${q.status === 'لم يتم التنفيذ' ? 'selected' : ''}>لم يتم التنفيذ</option>
+                <option value="تم التنفيذ" ${q.status === 'تم التنفيذ' ? 'selected' : ''}>تم التنفيذ</option>
+              </select>
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-bold text-zinc-300">إلغاء</button>
+          <button type="button" onclick="window.saveEditedQuotation('${q.id}')" class="px-5 py-2 rounded-xl bg-amber-500 text-black text-xs font-black">حفظ التعديلات</button>
+        `
+      });
+    };
+
+    window.saveEditedQuotation = async function (qId) {
+      const q = state.quotations.find(item => item.id === qId);
+      if (!q) return;
+
+      const clientName = document.getElementById('edit-q-client').value.trim();
+      const openingsCount = parseInt(document.getElementById('edit-q-openings').value, 10);
+      const totalArea = parseFloat(document.getElementById('edit-q-area').value);
+      const sectorType = document.getElementById('edit-q-sector').value;
+      const date = document.getElementById('edit-q-date').value || q.date;
+      const status = document.getElementById('edit-q-status').value;
+
+      if (!clientName || !openingsCount || openingsCount < 1 || !totalArea || totalArea <= 0) {
+        showToast('من فضلك أدخل البيانات بشكل صحيح', 'error');
+        return;
+      }
+
+      const dupMatch = findDuplicateMatch(clientName, openingsCount, totalArea, date, q.id);
+      const updates = {
+        clientName,
+        openingsCount,
+        totalArea: Number(totalArea.toFixed(2)),
+        sectorType,
+        date,
+        status,
+        isDuplicate: Boolean(dupMatch),
+        originalId: dupMatch ? dupMatch.id : null
+      };
+
+      try {
+        if (db && state.fbUser) {
+          updateCloudIndicator('syncing', 'جاري حفظ التعديلات...');
+          await updateDoc(getPublicDocRef('quotes', qId), updates);
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } else {
+          Object.assign(q, updates);
+          refreshActiveDashboard();
+        }
+        window.closeModal();
+        showToast('تم تعديل المقايسة ومزامنتها بنجاح', 'success');
+      } catch (err) {
+        console.error('Edit quotation error:', err);
+        showToast('تعذر حفظ التعديلات', 'error');
+      }
+    };
+
+    window.confirmDeleteQuotation = function (qId) {
+      openModal({
+        title: 'حذف المقايسة',
+        bodyHTML: '<p class="text-zinc-300">هل أنت متأكد من حذف هذه المقايسة نهائياً من جميع الأجهزة؟</p>',
+        footerHTML: `
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-bold text-zinc-300">إلغاء</button>
+          <button type="button" onclick="window.deleteQuotation('${qId}')" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">نعم، احذف</button>
+        `
+      });
+    };
+
+    window.deleteQuotation = async function (qId) {
+      try {
+        if (db && state.fbUser) {
+          updateCloudIndicator('syncing', 'جاري الحذف...');
+          await deleteDoc(getPublicDocRef('quotes', qId));
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } else {
+          state.quotations = state.quotations.filter(q => q.id !== qId);
+          refreshActiveDashboard();
+        }
+        window.closeModal();
+        showToast('تم حذف المقايسة بنجاح', 'info');
+      } catch (err) {
+        console.error('Delete quotation error:', err);
+        showToast('تعذر حذف المقايسة', 'error');
+      }
+    };
+
+    window.openEditPreparationModal = function (pId) {
+      const p = state.preparations.find(item => item.id === pId);
+      if (!p) return;
+      openModal({
+        title: 'تعديل سجل التحضير',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">اسم العميل</label>
+              <input type="text" id="edit-p-client" value="${escapeHTML(p.clientName)}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-400 mb-1">عدد الفتحات المحضرة</label>
+                <input type="number" id="edit-p-openings" min="1" value="${p.openingsCount}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-400 mb-1">تاريخ التحضير</label>
+                <input type="date" id="edit-p-date" value="${p.date}" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+              </div>
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-bold text-zinc-300">إلغاء</button>
+          <button type="button" onclick="window.saveEditedPreparation('${p.id}')" class="px-5 py-2 rounded-xl bg-sky-500 text-black text-xs font-black">حفظ التعديلات</button>
+        `
+      });
+    };
+
+    window.saveEditedPreparation = async function (pId) {
+      const p = state.preparations.find(item => item.id === pId);
+      if (!p) return;
+      const clientName = document.getElementById('edit-p-client').value.trim();
+      const openingsCount = parseInt(document.getElementById('edit-p-openings').value, 10);
+      const date = document.getElementById('edit-p-date').value || p.date;
+
+      if (!clientName || !openingsCount || openingsCount < 1) {
+        showToast('من فضلك أدخل البيانات بشكل صحيح', 'error');
+        return;
+      }
+
+      try {
+        if (db && state.fbUser) {
+          updateCloudIndicator('syncing', 'جاري حفظ التعديل...');
+          await updateDoc(getPublicDocRef('preparations', pId), { clientName, openingsCount, date });
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } else {
+          p.clientName = clientName;
+          p.openingsCount = openingsCount;
+          p.date = date;
+          refreshActiveDashboard();
+        }
+        window.closeModal();
+        showToast('تم تعديل سجل التحضير', 'success');
+      } catch (err) {
+        console.error('Edit prep error:', err);
+        showToast('تعذر تعديل التحضير', 'error');
+      }
+    };
+
+    window.confirmDeletePreparation = function (pId) {
+      openModal({
+        title: 'حذف التحضير',
+        bodyHTML: '<p class="text-zinc-300">هل أنت متأكد من حذف سجل التحضير هذا؟</p>',
+        footerHTML: `
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-bold text-zinc-300">إلغاء</button>
+          <button type="button" onclick="window.deletePreparation('${pId}')" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">نعم، احذف</button>
+        `
+      });
+    };
+
+    window.deletePreparation = async function (pId) {
+      try {
+        if (db && state.fbUser) {
+          updateCloudIndicator('syncing', 'جاري الحذف...');
+          await deleteDoc(getPublicDocRef('preparations', pId));
+          updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+        } else {
+          state.preparations = state.preparations.filter(p => p.id !== pId);
+          refreshActiveDashboard();
+        }
+        window.closeModal();
+        showToast('تم حذف التحضير', 'info');
+      } catch (err) {
+        console.error('Delete prep error:', err);
+        showToast('تعذر حذف التحضير', 'error');
+      }
+    };
+
+    // 7. Rendering Views
+    function getAvailableMonths() {
+      const set = new Set([getCurrentMonthISO()]);
+      state.quotations.forEach(q => { if (q.date) set.add(q.date.slice(0, 7)); });
+      state.preparations.forEach(p => { if (p.date) set.add(p.date.slice(0, 7)); });
+      return Array.from(set).sort().reverse();
+    }
+
+    function populateMonthSelect(selectEl, preserveVal = true) {
+      if (!selectEl) return;
+      const prev = preserveVal ? selectEl.value : '';
+      const months = getAvailableMonths();
+      selectEl.innerHTML = months.map(m => `<option value="${m}">${formatArabicMonth(m)} (${m})</option>`).join('');
+      if (prev && months.includes(prev)) {
+        selectEl.value = prev;
+      } else {
+        selectEl.value = getCurrentMonthISO();
+      }
+    }
+
+    function renderApp() {
+      const loginScreen = document.getElementById('login-screen');
+      const appShell = document.getElementById('app-shell');
+      const empDash = document.getElementById('employee-dashboard');
+      const mgrDash = document.getElementById('manager-dashboard');
+
+      if (!state.currentUserId || !USERS[state.currentUserId]) {
+        loginScreen.classList.remove('hidden');
+        appShell.classList.add('hidden');
+        return;
+      }
+
+      const user = USERS[state.currentUserId];
+      loginScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      document.getElementById('header-user-badge').textContent = user.name;
+
+      if (user.role === 'manager') {
+        empDash.classList.add('hidden');
+        mgrDash.classList.remove('hidden');
+        populateMonthSelect(document.getElementById('mgr-month-select'));
+        window.renderManagerDashboard();
+      } else {
+        mgrDash.classList.add('hidden');
+        empDash.classList.remove('hidden');
+        const today = getTodayISO();
+        if (!document.getElementById('emp-report-date').value) {
+          document.getElementById('emp-report-date').value = today;
+        }
+        if (!document.getElementById('q-date-input').value) {
+          document.getElementById('q-date-input').value = today;
+        }
+        if (!document.getElementById('prep-date-input').value) {
+          document.getElementById('prep-date-input').value = today;
+        }
+        populateMonthSelect(document.getElementById('emp-leaderboard-month'));
+        window.renderEmployeeViews();
+      }
+    }
+
+    window.switchEmployeeTab = function (tabName) {
+      state.activeEmpTab = tabName;
+      const tabs = ['quotations', 'preparations', 'leaderboard'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`emp-tab-${t}`);
+        if (t === tabName) {
+          btn.className = 'emp-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-amber-500 text-black';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'emp-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-obsidian-800 text-zinc-300 hover:bg-obsidian-700';
+          panel.classList.add('hidden');
+        }
+      });
+      if (tabName === 'leaderboard') window.renderEmployeeLeaderboard();
+    };
+
+    window.renderEmployeeViews = function () {
+      const empId = state.currentUserId;
+      const reportDate = document.getElementById('emp-report-date').value || getTodayISO();
+      const currentMonth = reportDate.slice(0, 7);
+
+      // Update client autocomplete datalist across all company clients
+      const clientNames = new Set();
+      state.quotations.forEach(q => clientNames.add(q.clientName));
+      state.preparations.forEach(p => clientNames.add(p.clientName));
+      const datalist = document.getElementById('company-clients-datalist');
+      if (datalist) {
+        datalist.innerHTML = Array.from(clientNames).map(name => `<option value="${escapeHTML(name)}"></option>`).join('');
+      }
+
+      // Personal KPIs
+      const myMonthQ = state.quotations.filter(q => q.employeeId === empId && q.date && q.date.startsWith(currentMonth));
+      const myMonthOrigQ = myMonthQ.filter(q => !q.isDuplicate);
+      const myMonthDupQ = myMonthQ.filter(q => q.isDuplicate);
+      const myMonthExecQ = myMonthOrigQ.filter(q => q.status === 'تم التنفيذ');
+      const execRate = myMonthOrigQ.length > 0 ? Math.round((myMonthExecQ.length / myMonthOrigQ.length) * 100) : 0;
+
+      const myTodayOrigQ = myMonthOrigQ.filter(q => q.date === reportDate);
+      const myTodayOpenings = myTodayOrigQ.reduce((sum, q) => sum + Number(q.openingsCount || 0), 0);
+
+      const myTodayPreps = state.preparations.filter(p => p.employeeId === empId && p.date === reportDate);
+      const myTodayPrepOpenings = myTodayPreps.reduce((sum, p) => sum + Number(p.openingsCount || 0), 0);
+
+      document.getElementById('emp-kpi-today-q').textContent = myTodayOrigQ.length;
+      document.getElementById('emp-kpi-today-q-openings').textContent = `${myTodayOpenings} فتحة`;
+      document.getElementById('emp-kpi-month-exec').textContent = myMonthExecQ.length;
+      document.getElementById('emp-kpi-month-rate').textContent = `${execRate}%`;
+      document.getElementById('emp-kpi-today-prep').textContent = myTodayPreps.length;
+      document.getElementById('emp-kpi-today-prep-openings').textContent = `${myTodayPrepOpenings} فتحة`;
+      document.getElementById('emp-kpi-month-total').textContent = myMonthOrigQ.length;
+      document.getElementById('emp-kpi-month-dup').textContent = `${myMonthDupQ.length} مكررة`;
+
+      window.renderEmployeeQuotationsTable();
+      renderEmployeePreparationsTable();
+      window.renderEmployeeLeaderboard();
+    };
+
+    window.renderEmployeeQuotationsTable = function () {
+      const empId = state.currentUserId;
+      const reportDate = document.getElementById('emp-report-date').value || getTodayISO();
+      const currentMonth = reportDate.slice(0, 7);
+      const search = document.getElementById('emp-q-search').value.trim().toLowerCase();
+      const dateFilter = document.getElementById('emp-q-date-filter').value;
+
+      let rows = state.quotations.filter(q => q.employeeId === empId);
+      if (dateFilter === 'today') {
+        rows = rows.filter(q => q.date === reportDate);
+      } else if (dateFilter === 'month') {
+        rows = rows.filter(q => q.date && q.date.startsWith(currentMonth));
+      }
+
+      if (search) {
+        rows = rows.filter(q => q.clientName && q.clientName.toLowerCase().includes(search));
+      }
+
+      const tbody = document.getElementById('emp-quotations-tbody');
+      const emptyEl = document.getElementById('emp-quotations-empty');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = rows.map(q => {
+        const isExec = q.status === 'تم التنفيذ';
+        const statusBadge = isExec
+          ? `<button type="button" onclick="window.toggleQuotationStatus('${q.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold hover:bg-emerald-500/25 transition"><i class="fa-solid fa-check ml-1"></i>تم التنفيذ</button>`
+          : `<button type="button" onclick="window.toggleQuotationStatus('${q.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold hover:border-amber-500/50 transition"><i class="fa-regular fa-clock ml-1"></i>لم يتم التنفيذ</button>`;
+
+        const typeBadge = q.isDuplicate
+          ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">مكررة (تُحسب 1)</span>`
+          : `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-bold">أصلية</span>`;
+
+        return `
+          <tr class="hover:bg-obsidian-850/70 transition">
+            <td class="py-3.5 px-4 text-xs font-bold text-zinc-400 whitespace-nowrap">${escapeHTML(q.date)}</td>
+            <td class="py-3.5 px-4 font-extrabold text-white whitespace-nowrap">${escapeHTML(q.clientName)}</td>
+            <td class="py-3.5 px-4 font-bold text-zinc-200">${q.openingsCount}</td>
+            <td class="py-3.5 px-4 font-bold text-amber-400">${q.totalArea} م²</td>
+            <td class="py-3.5 px-4 text-xs font-bold text-zinc-300 whitespace-nowrap">${escapeHTML(q.sectorType)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${typeBadge}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="window.openEditQuotationModal('${q.id}')" title="تعديل" class="w-8 h-8 rounded-lg bg-obsidian-800 hover:bg-amber-500/20 text-zinc-400 hover:text-amber-400 flex items-center justify-center transition">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button type="button" onclick="window.confirmDeleteQuotation('${q.id}')" title="حذف" class="w-8 h-8 rounded-lg bg-obsidian-800 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 flex items-center justify-center transition">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    function renderEmployeePreparationsTable() {
+      const empId = state.currentUserId;
+      const reportDate = document.getElementById('emp-report-date').value || getTodayISO();
+      const currentMonth = reportDate.slice(0, 7);
+
+      const rows = state.preparations.filter(p => p.employeeId === empId && p.date && p.date.startsWith(currentMonth));
+      const tbody = document.getElementById('emp-preps-tbody');
+      const emptyEl = document.getElementById('emp-preps-empty');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = rows.map(p => {
+        const linkedBadge = p.linkedOwnerName
+          ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">${escapeHTML(p.linkedOwnerName)}</span>`
+          : `<span class="text-xs text-zinc-500 font-semibold">تحضير مباشر</span>`;
+
+        return `
+          <tr class="hover:bg-obsidian-850/70 transition">
+            <td class="py-3.5 px-4 text-xs font-bold text-zinc-400 whitespace-nowrap">${escapeHTML(p.date)}</td>
+            <td class="py-3.5 px-4 font-extrabold text-white whitespace-nowrap">${escapeHTML(p.clientName)}</td>
+            <td class="py-3.5 px-4 font-black text-sky-400">${p.openingsCount} فتحة</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${linkedBadge}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="window.openEditPreparationModal('${p.id}')" title="تعديل" class="w-8 h-8 rounded-lg bg-obsidian-800 hover:bg-sky-500/20 text-zinc-400 hover:text-sky-400 flex items-center justify-center transition">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button type="button" onclick="window.confirmDeletePreparation('${p.id}')" title="حذف" class="w-8 h-8 rounded-lg bg-obsidian-800 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 flex items-center justify-center transition">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function computeTeamStatsForMonth(monthStr) {
+      const today = getTodayISO();
+      const stats = EMPLOYEE_IDS.map(empId => {
+        const qMonthOrig = state.quotations.filter(q => q.employeeId === empId && !q.isDuplicate && q.date && q.date.startsWith(monthStr));
+        const qExec = qMonthOrig.filter(q => q.status === 'تم التنفيذ');
+        const qPending = qMonthOrig.filter(q => q.status !== 'تم التنفيذ');
+        const qToday = qMonthOrig.filter(q => q.date === today);
+
+        const pMonth = state.preparations.filter(p => p.employeeId === empId && p.date && p.date.startsWith(monthStr));
+        const pOpenings = pMonth.reduce((sum, p) => sum + Number(p.openingsCount || 0), 0);
+
+        const rate = qMonthOrig.length > 0 ? Math.round((qExec.length / qMonthOrig.length) * 100) : 0;
+
+        return {
+          id: empId,
+          name: USERS[empId].name,
+          totalOrig: qMonthOrig.length,
+          executed: qExec.length,
+          pending: qPending.length,
+          todayCount: qToday.length,
+          prepJobs: pMonth.length,
+          prepOpenings: pOpenings,
+          rate
+        };
+      });
+
+      stats.sort((a, b) => (b.executed - a.executed) || (b.rate - a.rate) || (b.prepOpenings - a.prepOpenings));
+      return stats;
+    }
+
+    window.renderEmployeeLeaderboard = function () {
+      const monthStr = document.getElementById('emp-leaderboard-month').value || getCurrentMonthISO();
+      const ranked = computeTeamStatsForMonth(monthStr);
+      const container = document.getElementById('emp-leaderboard-cards');
+
+      const rankStyles = [
+        { badge: 'المركز الأول 🥇', border: 'border-amber-500/50', glow: 'shadow-[0_0_30px_rgba(245,158,11,0.12)]', accent: 'text-amber-400' },
+        { badge: 'المركز الثاني 🥈', border: 'border-zinc-500/40', glow: '', accent: 'text-zinc-300' },
+        { badge: 'المركز الثالث 🥉', border: 'border-amber-800/40', glow: '', accent: 'text-amber-600' }
+      ];
+
+      container.innerHTML = ranked.map((emp, idx) => {
+        const st = rankStyles[idx] || rankStyles[2];
+        const isMe = emp.id === state.currentUserId;
+        return `
+          <div class="bg-obsidian-900 border ${st.border} ${st.glow} rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-black ${st.accent}">${st.badge}</span>
+                ${isMe ? '<span class="px-2 py-0.5 rounded-md bg-amber-500 text-black text-[11px] font-black">حسابك</span>' : ''}
+              </div>
+              <h3 class="text-xl font-black text-white mb-4">${escapeHTML(emp.name)}</h3>
+              <div class="space-y-2.5 text-xs font-bold">
+                <div class="flex justify-between py-1.5 border-b border-obsidian-800">
+                  <span class="text-zinc-400">المقايسات المنفذة (أصلية):</span>
+                  <span class="text-emerald-400 font-black text-sm">${emp.executed}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-obsidian-800">
+                  <span class="text-zinc-400">إجمالي مقايسات الشهر:</span>
+                  <span class="text-white font-extrabold">${emp.totalOrig}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-obsidian-800">
+                  <span class="text-zinc-400">شغل النهاردة:</span>
+                  <span class="text-amber-400 font-extrabold">${emp.todayCount} مقايسة</span>
+                </div>
+                <div class="flex justify-between py-1.5">
+                  <span class="text-zinc-400">تحضيرات المصنع:</span>
+                  <span class="text-sky-400 font-extrabold">${emp.prepJobs} شغلانة (${emp.prepOpenings} فتحة)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-obsidian-800">
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-zinc-400">نسبة التنفيذ</span>
+                <span class="text-emerald-400 font-black">${emp.rate}%</span>
+              </div>
+              <div class="w-full h-2 bg-obsidian-950 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-emerald-400 to-emerald-600 rounded-full" style="width: ${emp.rate}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // 8. Manager Dashboard Rendering
+    window.renderManagerDashboard = function () {
+      const monthStr = document.getElementById('mgr-month-select').value || getCurrentMonthISO();
+
+      const monthOrigQ = state.quotations.filter(q => !q.isDuplicate && q.date && q.date.startsWith(monthStr));
+      const monthExecQ = monthOrigQ.filter(q => q.status === 'تم التنفيذ');
+      const monthPendingQ = monthOrigQ.filter(q => q.status !== 'تم التنفيذ');
+
+      const totalOpenings = monthOrigQ.reduce((sum, q) => sum + Number(q.openingsCount || 0), 0);
+      const totalArea = monthOrigQ.reduce((sum, q) => sum + Number(q.totalArea || 0), 0);
+
+      const monthPreps = state.preparations.filter(p => p.date && p.date.startsWith(monthStr));
+      const totalPrepOpenings = monthPreps.reduce((sum, p) => sum + Number(p.openingsCount || 0), 0);
+
+      const execRate = monthOrigQ.length > 0 ? Math.round((monthExecQ.length / monthOrigQ.length) * 100) : 0;
+
+      // 3 Unified Cards (No Duplicate Execution/Prep Cards)
+      document.getElementById('mgr-kpi-total-q').textContent = monthOrigQ.length;
+      document.getElementById('mgr-kpi-total-q-sub').textContent = `${totalOpenings} فتحة • ${totalArea.toFixed(1)} م² (بدون تكرار)`;
+
+      document.getElementById('mgr-kpi-exec-q').textContent = monthExecQ.length;
+      document.getElementById('mgr-kpi-exec-rate').textContent = `${execRate}%`;
+      document.getElementById('mgr-kpi-exec-sub').textContent = `${totalPrepOpenings} فتحة محضّرة للمصنع`;
+
+      document.getElementById('mgr-kpi-pending-q').textContent = monthPendingQ.length;
+      document.getElementById('mgr-kpi-pending-sub').textContent = monthPendingQ.length > 0
+        ? `مقايسات أصلية في انتظار التحضير`
+        : `ممتاز! جميع المقايسات تم تحضيرها وتنفيذها`;
+
+      // Team Performance Table
+      const ranked = computeTeamStatsForMonth(monthStr);
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('mgr-team-tbody').innerHTML = ranked.map((emp, idx) => `
+        <tr class="hover:bg-obsidian-850/70 transition">
+          <td class="py-3.5 px-4 font-black text-amber-400 whitespace-nowrap">${medals[idx] || idx + 1}</td>
+          <td class="py-3.5 px-4 font-black text-white whitespace-nowrap">${escapeHTML(emp.name)}</td>
+          <td class="py-3.5 px-4 font-black text-emerald-400">${emp.executed}</td>
+          <td class="py-3.5 px-4 font-bold text-rose-400">${emp.pending}</td>
+          <td class="py-3.5 px-4 font-extrabold text-white">${emp.totalOrig}</td>
+          <td class="py-3.5 px-4 font-bold text-amber-400">${emp.todayCount}</td>
+          <td class="py-3.5 px-4 font-bold text-sky-400 whitespace-nowrap">${emp.prepJobs} شغلانة (${emp.prepOpenings} فتحة)</td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-2 bg-obsidian-950 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${emp.rate}%"></div>
+              </div>
+              <span class="text-xs font-black text-zinc-300 w-9">${emp.rate}%</span>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      window.renderManagerQuotationsTable();
+    };
+
+    window.renderManagerQuotationsTable = function () {
+      const monthStr = document.getElementById('mgr-month-select').value || getCurrentMonthISO();
+      const search = document.getElementById('mgr-q-search').value.trim().toLowerCase();
+      const empFilter = document.getElementById('mgr-emp-filter').value;
+      const statusFilter = document.getElementById('mgr-status-filter').value;
+
+      let rows = state.quotations.filter(q => q.date && q.date.startsWith(monthStr));
+      if (empFilter !== 'all') {
+        rows = rows.filter(q => q.employeeId === empFilter);
+      }
+      if (statusFilter === 'duplicates') {
+        rows = rows.filter(q => q.isDuplicate);
+      } else if (statusFilter !== 'all') {
+        rows = rows.filter(q => q.status === statusFilter);
+      }
+      if (search) {
+        rows = rows.filter(q => q.clientName && q.clientName.toLowerCase().includes(search));
+      }
+
+      const tbody = document.getElementById('mgr-quotations-tbody');
+      const emptyEl = document.getElementById('mgr-quotations-empty');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = rows.map(q => {
+        const empName = USERS[q.employeeId]?.name || q.employeeId;
+        const isExec = q.status === 'تم التنفيذ';
+        const statusBadge = isExec
+          ? `<button type="button" onclick="window.toggleQuotationStatus('${q.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold">تم التنفيذ</button>`
+          : `<button type="button" onclick="window.toggleQuotationStatus('${q.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold">لم يتم التنفيذ</button>`;
+
+        const typeBadge = q.isDuplicate
+          ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-bold">مكررة</span>`
+          : `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 text-[11px] font-bold">أصلية</span>`;
+
+        return `
+          <tr class="hover:bg-obsidian-850/70 transition">
+            <td class="py-3.5 px-4 text-xs font-bold text-zinc-400 whitespace-nowrap">${escapeHTML(q.date)}</td>
+            <td class="py-3.5 px-4 font-extrabold text-amber-400 whitespace-nowrap">${escapeHTML(empName)}</td>
+            <td class="py-3.5 px-4 font-extrabold text-white whitespace-nowrap">${escapeHTML(q.clientName)}</td>
+            <td class="py-3.5 px-4 font-bold text-zinc-200">${q.openingsCount}</td>
+            <td class="py-3.5 px-4 font-bold text-zinc-200">${q.totalArea} م²</td>
+            <td class="py-3.5 px-4 text-xs font-bold text-zinc-300 whitespace-nowrap">${escapeHTML(q.sectorType)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${typeBadge}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="window.openEditQuotationModal('${q.id}')" class="w-8 h-8 rounded-lg bg-obsidian-800 hover:bg-amber-500/20 text-zinc-400 hover:text-amber-400 flex items-center justify-center transition">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button type="button" onclick="window.confirmDeleteQuotation('${q.id}')" class="w-8 h-8 rounded-lg bg-obsidian-800 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 flex items-center justify-center transition">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    // 9. Landscape PNG Image Generators (1280px Wide for WhatsApp)
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function triggerCanvasDownload(canvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    window.exportDailyReportLandscapePNG = function () {
+      const empId = state.currentUserId;
+      const empName = USERS[empId]?.name || '';
+      const reportDate = document.getElementById('emp-report-date').value || getTodayISO();
+
+      const dayQuotations = state.quotations.filter(q => q.employeeId === empId && q.date === reportDate);
+      const dayPreps = state.preparations.filter(p => p.employeeId === empId && p.date === reportDate);
+
+      const origDayQ = dayQuotations.filter(q => !q.isDuplicate);
+      const totalQOpenings = origDayQ.reduce((s, q) => s + Number(q.openingsCount || 0), 0);
+      const totalQArea = origDayQ.reduce((s, q) => s + Number(q.totalArea || 0), 0);
+      const totalPrepOpenings = dayPreps.reduce((s, p) => s + Number(p.openingsCount || 0), 0);
+
+      const maxRows = Math.max(dayQuotations.length, dayPreps.length, 1);
+      const width = 1280;
+      const height = Math.max(540, 310 + maxRows * 42);
+
+      const canvas = document.createElement('canvas');
+      const dpr = 2;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.direction = 'rtl';
+
+      // Background
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, width, height);
+
+      // Top Header Banner
+      ctx.fillStyle = '#121216';
+      drawRoundRect(ctx, 24, 20, width - 48, 86, 18);
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 26px Cairo, sans-serif';
+      ctx.fillText('شركة إخوة حمدي هارون', width - 48, 60);
+
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '700 15px Cairo, sans-serif';
+      ctx.fillText('تقرير الإنجاز اليومي — المقايسات والتحضيرات', width - 48, 88);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 20px Cairo, sans-serif';
+      ctx.fillText(`الموظف: ${empName}`, 48, 60);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = '800 15px Cairo, sans-serif';
+      ctx.fillText(`التاريخ: ${reportDate}`, 48, 88);
+
+      // 4 Summary KPI Boxes across top
+      const kpis = [
+        { label: 'مقايسات اليوم (أصلية)', value: `${origDayQ.length} مقايسة`, sub: `${totalQOpenings} فتحة • ${totalQArea.toFixed(1)} م²`, color: '#fbbf24' },
+        { label: 'إجمالي السجلات اليوم', value: `${dayQuotations.length} سجل`, sub: `${dayQuotations.length - origDayQ.length} مكررة مدمجة`, color: '#ffffff' },
+        { label: 'تحضيرات المصنع اليوم', value: `${dayPreps.length} شغلانة`, sub: `${totalPrepOpenings} فتحة محضّرة`, color: '#38bdf8' },
+        { label: 'مقايسات منفذة اليوم', value: `${origDayQ.filter(q => q.status === 'تم التنفيذ').length}`, sub: 'معتمدة في رصيد الشهر', color: '#34d399' }
+      ];
+
+      const cardW = (width - 48 - 36) / 4;
+      kpis.forEach((k, i) => {
+        const x = width - 24 - cardW - i * (cardW + 12);
+        const y = 122;
+        ctx.fillStyle = '#121216';
+        drawRoundRect(ctx, x, y, cardW, 88, 14);
+        ctx.fill();
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '700 13px Cairo, sans-serif';
+        ctx.fillText(k.label, x + cardW - 16, y + 26);
+
+        ctx.fillStyle = k.color;
+        ctx.font = '900 22px Cairo, sans-serif';
+        ctx.fillText(k.value, x + cardW - 16, y + 55);
+
+        ctx.fillStyle = '#71717a';
+        ctx.font = '700 12px Cairo, sans-serif';
+        ctx.fillText(k.sub, x + cardW - 16, y + 76);
+      });
+
+      // Side-by-Side Columns (Right: Quotations, Left: Preparations)
+      const colTop = 226;
+      const colHeight = height - colTop - 42;
+      const rightW = 685;
+      const leftW = width - 48 - rightW - 16;
+      const rightX = width - 24 - rightW;
+      const leftX = 24;
+
+      // Right Column: Daily Quotations
+      ctx.fillStyle = '#121216';
+      drawRoundRect(ctx, rightX, colTop, rightW, colHeight, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#27272a';
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 17px Cairo, sans-serif';
+      ctx.fillText('أولاً: جدول مقايسات اليوم', rightX + rightW - 20, colTop + 32);
+
+      ctx.fillStyle = '#18181f';
+      ctx.fillRect(rightX + 12, colTop + 46, rightW - 24, 34);
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '800 13px Cairo, sans-serif';
+      ctx.fillText('اسم العميل', rightX + rightW - 24, colTop + 68);
+      ctx.fillText('الفتحات', rightX + rightW - 260, colTop + 68);
+      ctx.fillText('المساحة', rightX + rightW - 350, colTop + 68);
+      ctx.fillText('القطاع', rightX + rightW - 455, colTop + 68);
+      ctx.fillText('الحالة', rightX + rightW - 585, colTop + 68);
+
+      if (dayQuotations.length === 0) {
+        ctx.fillStyle = '#71717a';
+        ctx.font = '700 14px Cairo, sans-serif';
+        ctx.fillText('لا توجد مقايسات مسجلة في هذا اليوم', rightX + rightW - 24, colTop + 114);
+      } else {
+        dayQuotations.forEach((q, idx) => {
+          const ry = colTop + 106 + idx * 40;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 13px Cairo, sans-serif';
+          const shortName = q.clientName.length > 22 ? q.clientName.slice(0, 22) + '..' : q.clientName;
+          ctx.fillText(shortName, rightX + rightW - 24, ry);
+
+          ctx.fillStyle = '#e4e4e7';
+          ctx.fillText(`${q.openingsCount}`, rightX + rightW - 260, ry);
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(`${q.totalArea} م²`, rightX + rightW - 350, ry);
+
+          ctx.fillStyle = '#a1a1aa';
+          ctx.font = '700 12px Cairo, sans-serif';
+          const shortSector = q.sectorType.replace('شيش حصير ', '');
+          ctx.fillText(shortSector, rightX + rightW - 455, ry);
+
+          ctx.fillStyle = q.status === 'تم التنفيذ' ? '#34d399' : '#f43f5e';
+          ctx.font = '800 12px Cairo, sans-serif';
+          ctx.fillText(q.isDuplicate ? 'مكررة' : q.status, rightX + rightW - 585, ry);
+
+          ctx.strokeStyle = '#202029';
+          ctx.beginPath();
+          ctx.moveTo(rightX + 16, ry + 12);
+          ctx.lineTo(rightX + rightW - 16, ry + 12);
+          ctx.stroke();
+        });
+      }
+
+      // Left Column: Daily Preparations
+      ctx.fillStyle = '#121216';
+      drawRoundRect(ctx, leftX, colTop, leftW, colHeight, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#27272a';
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '900 17px Cairo, sans-serif';
+      ctx.fillText('ثانياً: جدول تحضيرات المصنع اليوم', leftX + leftW - 20, colTop + 32);
+
+      ctx.fillStyle = '#18181f';
+      ctx.fillRect(leftX + 12, colTop + 46, leftW - 24, 34);
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '800 13px Cairo, sans-serif';
+      ctx.fillText('اسم العميل', leftX + leftW - 24, colTop + 68);
+      ctx.fillText('الفتحات', leftX + leftW - 270, colTop + 68);
+      ctx.fillText('صاحب المقايسة', leftX + leftW - 375, colTop + 68);
+
+      if (dayPreps.length === 0) {
+        ctx.fillStyle = '#71717a';
+        ctx.font = '700 14px Cairo, sans-serif';
+        ctx.fillText('لا توجد تحضيرات مسجلة في هذا اليوم', leftX + leftW - 24, colTop + 114);
+      } else {
+        dayPreps.forEach((p, idx) => {
+          const ry = colTop + 106 + idx * 40;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 13px Cairo, sans-serif';
+          const shortName = p.clientName.length > 22 ? p.clientName.slice(0, 22) + '..' : p.clientName;
+          ctx.fillText(shortName, leftX + leftW - 24, ry);
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '900 13px Cairo, sans-serif';
+          ctx.fillText(`${p.openingsCount} فتحة`, leftX + leftW - 270, ry);
+
+          ctx.fillStyle = '#34d399';
+          ctx.font = '700 12px Cairo, sans-serif';
+          ctx.fillText(p.linkedOwnerName || 'مباشر', leftX + leftW - 375, ry);
+
+          ctx.strokeStyle = '#202029';
+          ctx.beginPath();
+          ctx.moveTo(leftX + 16, ry + 12);
+          ctx.lineTo(leftX + leftW - 16, ry + 12);
+          ctx.stroke();
+        });
+      }
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#52525b';
+      ctx.font = '700 12px Cairo, sans-serif';
+      ctx.fillText(`تم الاستخراج من منظومة شركة إخوة حمدي هارون • ${reportDate}`, width / 2, height - 14);
+
+      triggerCanvasDownload(canvas, `تقرير_${empName}_${reportDate}.png`);
+      showToast('تم تحميل صورة تقرير اليوم بالعرض جاهزة لواتساب', 'success');
+    };
+
+    window.exportCompanyReportLandscapePNG = function () {
+      const monthStr = document.getElementById('mgr-month-select').value || getCurrentMonthISO();
+      const monthOrigQ = state.quotations.filter(q => !q.isDuplicate && q.date && q.date.startsWith(monthStr));
+      const monthExecQ = monthOrigQ.filter(q => q.status === 'تم التنفيذ');
+      const monthPendingQ = monthOrigQ.filter(q => q.status !== 'تم التنفيذ');
+      const totalOpenings = monthOrigQ.reduce((s, q) => s + Number(q.openingsCount || 0), 0);
+      const totalArea = monthOrigQ.reduce((s, q) => s + Number(q.totalArea || 0), 0);
+      const monthPreps = state.preparations.filter(p => p.date && p.date.startsWith(monthStr));
+      const totalPrepOpenings = monthPreps.reduce((s, p) => s + Number(p.openingsCount || 0), 0);
+      const execRate = monthOrigQ.length > 0 ? Math.round((monthExecQ.length / monthOrigQ.length) * 100) : 0;
+
+      const ranked = computeTeamStatsForMonth(monthStr);
+      const recentExecs = monthExecQ.slice(0, 6);
+
+      const width = 1280;
+      const height = 560;
+      const canvas = document.createElement('canvas');
+      const dpr = 2;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.direction = 'rtl';
+
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, width, height);
+
+      // Header Banner
+      ctx.fillStyle = '#121216';
+      drawRoundRect(ctx, 24, 20, width - 48, 86, 18);
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 26px Cairo, sans-serif';
+      ctx.fillText('شركة إخوة حمدي هارون', width - 48, 60);
+
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '700 15px Cairo, sans-serif';
+      ctx.fillText('التقرير الإداري العام — متابعة المقايسات والتحضيرات', width - 48, 88);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 20px Cairo, sans-serif';
+      ctx.fillText(`شهر التقرير: ${formatArabicMonth(monthStr)}`, 48, 60);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = '800 14px Cairo, sans-serif';
+      ctx.fillText(`تاريخ الإصدار: ${getTodayISO()}`, 48, 88);
+
+      // 3 Unified Summary Cards
+      const cards = [
+        { title: 'إجمالي مقايسات الشركة', val: `${monthOrigQ.length} مقايسة`, sub: `${totalOpenings} فتحة • ${totalArea.toFixed(1)} م² (بدون تكرار)`, color: '#fbbf24' },
+        { title: 'تم التنفيذ / التحضير', val: `${monthExecQ.length} (${execRate}%)`, sub: `${totalPrepOpenings} فتحة محضّرة للمصنع`, color: '#34d399' },
+        { title: 'قيد المتابعة (لسه متحضرش)', val: `${monthPendingQ.length} مقايسة`, sub: 'مقايسات أصلية في انتظار التحضير', color: '#fb7185' }
+      ];
+
+      const cardW = (width - 48 - 28) / 3;
+      cards.forEach((c, i) => {
+        const x = width - 24 - cardW - i * (cardW + 14);
+        const y = 122;
+        ctx.fillStyle = '#121216';
+        drawRoundRect(ctx, x, y, cardW, 92, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '800 14px Cairo, sans-serif';
+        ctx.fillText(c.title, x + cardW - 20, y + 28);
+
+        ctx.fillStyle = c.color;
+        ctx.font = '900 26px Cairo, sans-serif';
+        ctx.fillText(c.val, x + cardW - 20, y + 60);
+
+        ctx.fillStyle = '#71717a';
+        ctx.font = '700 12px Cairo, sans-serif';
+        ctx.fillText(c.sub, x + cardW - 20, y + 81);
+      });
+
+      // Side-by-Side Bottom Section
+      const colTop = 230;
+      const colH = 290;
+      const rightW = 720;
+      const leftW = width - 48 - rightW - 16;
+      const rightX = width - 24 - rightW;
+      const leftX = 24;
+
+      // Right Box: Team Performance
+      ctx.fillStyle = '#121216';
+      drawRoundRect(ctx, rightX, colTop, rightW, colH, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#27272a';
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 17px Cairo, sans-serif';
+      ctx.fillText('مقارنة وترتيب أداء الفريق خلال الشهر', rightX + rightW - 20, colTop + 32);
+
+      ctx.fillStyle = '#18181f';
+      ctx.fillRect(rightX + 14, colTop + 48, rightW - 28, 34);
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '800 13px Cairo, sans-serif';
+      ctx.fillText('الموظف', rightX + rightW - 26, colTop + 70);
+      ctx.fillText('المنفذة', rightX + rightW - 200, colTop + 70);
+      ctx.fillText('متنفذتش', rightX + rightW - 295, colTop + 70);
+      ctx.fillText('الإجمالي', rightX + rightW - 395, colTop + 70);
+      ctx.fillText('التحضيرات', rightX + rightW - 495, colTop + 70);
+      ctx.fillText('النسبة', rightX + rightW - 635, colTop + 70);
+
+      const medals = ['🥇', '🥈', '🥉'];
+      ranked.forEach((emp, i) => {
+        const ry = colTop + 114 + i * 54;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 15px Cairo, sans-serif';
+        ctx.fillText(`${medals[i] || ''} ${emp.name}`, rightX + rightW - 26, ry);
+
+        ctx.fillStyle = '#34d399';
+        ctx.fillText(`${emp.executed}`, rightX + rightW - 200, ry);
+
+        ctx.fillStyle = '#fb7185';
+        ctx.fillText(`${emp.pending}`, rightX + rightW - 295, ry);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`${emp.totalOrig}`, rightX + rightW - 395, ry);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '800 13px Cairo, sans-serif';
+        ctx.fillText(`${emp.prepJobs} (${emp.prepOpenings} ف)`, rightX + rightW - 495, ry);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '900 14px Cairo, sans-serif';
+        ctx.fillText(`${emp.rate}%`, rightX + rightW - 635, ry);
+
+        ctx.strokeStyle = '#202029';
+        ctx.beginPath();
+        ctx.moveTo(rightX + 18, ry + 18);
+        ctx.lineTo(rightX + rightW - 18, ry + 18);
+        ctx.stroke();
+      });
+
+      // Left Box: Latest Executed Clients
+      ctx.fillStyle = '#121216';
+      drawRoundRect(ctx, leftX, colTop, leftW, colH, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#27272a';
+      ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#34d399';
+      ctx.font = '900 17px Cairo, sans-serif';
+      ctx.fillText('أحدث المقايسات المنفذة', leftX + leftW - 20, colTop + 32);
+
+      if (recentExecs.length === 0) {
+        ctx.fillStyle = '#71717a';
+        ctx.font = '700 14px Cairo, sans-serif';
+        ctx.fillText('لا توجد مقايسات منفذة في هذا الشهر بعد', leftX + leftW - 20, colTop + 80);
+      } else {
+        recentExecs.forEach((q, idx) => {
+          const ry = colTop + 72 + idx * 36;
+          const owner = USERS[q.employeeId]?.name || '';
+          const shortClient = q.clientName.length > 20 ? q.clientName.slice(0, 20) + '..' : q.clientName;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 13px Cairo, sans-serif';
+          ctx.fillText(`• ${shortClient}`, leftX + leftW - 20, ry);
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '700 12px Cairo, sans-serif';
+          ctx.fillText(`${q.openingsCount} ف / ${q.totalArea} م² (${owner})`, leftX + leftW - 235, ry);
+        });
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#52525b';
+      ctx.font = '700 12px Cairo, sans-serif';
+      ctx.fillText('منظومة الإدارة السحابية — شركة إخوة حمدي هارون', width / 2, height - 14);
+
+      triggerCanvasDownload(canvas, `تقرير_شركة_إخوة_حمدي_هارون_${monthStr}.png`);
+      showToast('تم تحميل تقرير الشركة بالعرض (PNG) بنجاح', 'success');
+    };
+
+    // 10. Manager Excel (CSV) & Cloud JSON Backup/Restore
+    window.exportMonthExcelCSV = function () {
+      const monthStr = document.getElementById('mgr-month-select').value || getCurrentMonthISO();
+      const rows = state.quotations.filter(q => q.date && q.date.startsWith(monthStr));
+      if (rows.length === 0) {
+        showToast('لا توجد مقايسات في هذا الشهر لتصديرها', 'warning');
+        return;
+      }
+
+      const headers = ['التاريخ', 'الموظف', 'اسم العميل', 'عدد الفتحات', 'إجمالي المساحة (م²)', 'نوع القطاع', 'التصنيف', 'الحالة'];
+      const csvLines = [headers.join(',')];
+
+      rows.forEach(q => {
+        const empName = USERS[q.employeeId]?.name || q.employeeId;
+        const line = [
+          q.date,
+          `"${empName}"`,
+          `"${q.clientName.replace(/"/g, '""')}"`,
+          q.openingsCount,
+          q.totalArea,
+          `"${q.sectorType}"`,
+          q.isDuplicate ? '"مكررة"' : '"أصلية"',
+          `"${q.status}"`
+        ];
+        csvLines.push(line.join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `مقايسات_إخوة_حمدي_هارون_${monthStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel بنجاح', 'success');
+    };
+
+    window.downloadJSONBackup = function () {
+      const backupObj = {
+        company: 'شركة إخوة حمدي هارون',
+        exportedAt: new Date().toISOString(),
+        quotations: state.quotations,
+        preparations: state.preparations,
+        passwords: state.passwords
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة_احتياطية_إخوة_حمدي_هارون_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية بنجاح', 'success');
+    };
+
+    window.restoreJSONBackup = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.quotations) || !Array.isArray(data.preparations)) {
+            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+            return;
+          }
+
+          if (db && state.fbUser) {
+            updateCloudIndicator('syncing', 'جاري استعادة البيانات للسحابة...');
+            const batch = writeBatch(db);
+            data.quotations.forEach(q => {
+              const { id, ...rest } = q;
+              batch.set(getPublicDocRef('quotes', id || generateId('q')), rest);
+            });
+            data.preparations.forEach(p => {
+              const { id, ...rest } = p;
+              batch.set(getPublicDocRef('preparations', id || generateId('p')), rest);
+            });
+            if (data.passwords) {
+              batch.set(getPublicDocRef('passwords', 'users_passwords'), data.passwords, { merge: true });
+            }
+            await batch.commit();
+            updateCloudIndicator('connected', 'متصل سحابياً (تزامن لحظي بين الأجهزة)');
+          } else {
+            state.quotations = data.quotations;
+            state.preparations = data.preparations;
+            if (data.passwords) state.passwords = { ...state.passwords, ...data.passwords };
+            refreshActiveDashboard();
+          }
+          showToast('تمت استعادة البيانات ومزامنتها على السحابة بنجاح', 'success');
+        } catch (err) {
+          console.error('Restore backup error:', err);
+          showToast('حدث خطأ أثناء استعادة الملف', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    // 11. Startup Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      initFirebaseRealtime();
+
+      const passInput = document.getElementById('login-password-input');
+      if (passInput) {
+        passInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            window.handleLogin();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
